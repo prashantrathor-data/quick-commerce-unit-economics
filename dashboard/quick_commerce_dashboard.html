@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DashBasket — Quick-Commerce Unit Economics & SLA Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0A0D0B; --surface: #131815; --card: #19201C; --border: #26312B;
+    --text: #F2F0EA; --muted: #9AA69E; --accent: #C9F24D; --danger: #F87171; --teal: #2DD4BF; --warn: #FBBF24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px; }
+  .badge { display: inline-block; background: rgba(201,242,77,0.14); color: var(--accent); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .controls { display: flex; gap: 10px; align-items: center; }
+  select { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; color: var(--text); }
+  .kpi-sub { font-size: 12px; margin-top: 4px; color: var(--muted); }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-val.danger { color: var(--danger); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 22px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .panel h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .panel p.desc { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .chart-wrap { position: relative; height: 280px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  th { text-align: left; padding: 10px 8px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); font-size: 12px; text-transform: uppercase; }
+  td { padding: 10px 8px; border-bottom: 1px solid rgba(38,49,43,0.6); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pill-bad { background: rgba(248,113,113,0.16); color: var(--danger); }
+  .pill-ok { background: rgba(45,212,191,0.16); color: var(--teal); }
+  .sim-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: center; margin-top: 10px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .sim-out { background: rgba(201,242,77,0.08); border: 1px solid rgba(201,242,77,0.3); border-radius: 10px; padding: 14px; }
+  .sim-out strong { font-size: 22px; color: var(--accent); display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <span class="badge">Project 1 • Operations & P&amp;L Analytics</span>
+      <h1>DashBasket — Dark Store Unit Economics &amp; SLA Leakage</h1>
+      <p class="sub">Delhi NCR Network (12 Dark Stores • Jan–Jun 2026 • 18,000 Clean Orders • SQL + Python)</p>
+    </div>
+    <div class="controls">
+      <label for="zoneFilter" style="font-size:12px;color:var(--muted)">City Zone:</label>
+      <select id="zoneFilter">
+        <option value="ALL">All Delhi NCR Zones</option>
+        <option value="Gurgaon">Gurgaon</option>
+        <option value="South Delhi">South Delhi</option>
+        <option value="Noida">Noida</option>
+        <option value="West Delhi">West Delhi</option>
+        <option value="North Delhi">North Delhi</option>
+        <option value="Ghaziabad">Ghaziabad</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Hourly Demand vs. 12-Min SLA Breach Rate</h2>
+      <p class="desc">Evening peak (18:00–21:00) drives the majority of SLA violations and voucher burn.</p>
+      <div class="chart-wrap"><canvas id="hourlyChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>Per-Order Unit Economics Bridge (₹ / Delivered Order)</h2>
+      <p class="desc">Rider payouts, discounts, and SLA vouchers compress net CM1.</p>
+      <div class="chart-wrap"><canvas id="waterfallChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Cancellation Root Causes (Lost GMV in ₹ Lakhs)</h2>
+      <p class="desc">SKU stockouts and rider delays account for over three-quarters of lost GMV.</p>
+      <div class="chart-wrap"><canvas id="cancelChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>What-If Margin Recovery Simulator</h2>
+      <p class="desc">Model annualized CM1 uplift by fixing bottleneck picker times and top-SKU stockouts.</p>
+      <div class="sim-box">
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Reduce Bottleneck SLA Breaches by: <strong id="slaVal" style="color:var(--text)">40%</strong></label>
+          <input type="range" id="slaSlider" min="10" max="80" value="40">
+          <div style="height:12px"></div>
+          <label style="font-size:12px;color:var(--muted)">Reduce Stockout Cancels by: <strong id="stkVal" style="color:var(--text)">50%</strong></label>
+          <input type="range" id="stkSlider" min="10" max="80" value="50">
+        </div>
+        <div class="sim-out">
+          <span style="font-size:12px;color:var(--muted)">Projected Annualized Profit Uplift</span>
+          <strong id="simTotal">₹0.0L</strong>
+          <span id="simBreak" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Dark Store Performance Leaderboard</h2>
+    <p class="desc">Filtered by City Zone. Stores flagged in red require immediate picker-staffing &amp; safety-stock intervention.</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Store</th><th>Zone</th><th class="num">Orders</th><th class="num">AOV (₹)</th>
+            <th class="num">Cancel %</th><th class="num">SLA Breach %</th><th class="num">Avg Picker (m)</th>
+            <th class="num">CM1 / Order (₹)</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="storeTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"kpis": {"total_orders": 18000, "delivered_orders": 16176, "cancel_rate": 10.13, "sla_breach_rate": 30.57, "avg_cm1": 38.85, "avg_aov": 561.3, "lost_gmv_lakhs": 10.48, "voucher_leak_lakhs": 0.88, "peak_cm1": 32.07, "offpeak_cm1": 46.9, "ttest_p": "1.68e-40"}, "stores": [{"store_id": "DS02", "store_name": "Gurgaon Golf Course Rd", "city_zone": "Gurgaon", "cluster_type": "Tier-1 Affluent", "monthly_rent_inr": 260000, "total_orders": 1799, "delivered_orders": 1674, "cancelled_orders": 125, "cancel_rate_pct": 6.95, "sla_breach_pct": 23.0, "avg_delivery_min": 9.81, "avg_picker_min": 2.95, "aov_inr": 652.95, "cm1_per_order": 54.1, "total_cm1_inr": 90562.41, "voucher_leakage_inr": 6250.0, "lost_gmv_inr": 90284.2, "profit_rank": 1}, {"store_id": "DS05", "store_name": "Greater Kailash II", "city_zone": "South Delhi", "cluster_type": "Tier-1 Affluent", "monthly_rent_inr": 240000, "total_orders": 1545, "delivered_orders": 1433, "cancelled_orders": 112, "cancel_rate_pct": 7.25, "sla_breach_pct": 25.33, "avg_delivery_min": 10.07, "avg_picker_min": 3.13, "aov_inr": 645.17, "cm1_per_order": 50.81, "total_cm1_inr": 72810.39, "voucher_leakage_inr": 7100.0, "lost_gmv_inr": 70496.16, "profit_rank": 2}, {"store_id": "DS04", "store_name": "Hauz Khas Enclave", "city_zone": "South Delhi", "cluster_type": "Tier-1 Affluent", "monthly_rent_inr": 235000, "total_orders": 1595, "delivered_orders": 1477, "cancelled_orders": 118, "cancel_rate_pct": 7.4, "sla_breach_pct": 27.69, "avg_delivery_min": 10.27, "avg_picker_min": 3.09, "aov_inr": 638.62, "cm1_per_order": 50.25, "total_cm1_inr": 74222.15, "voucher_leakage_inr": 6100.0, "lost_gmv_inr": 78975.0, "profit_rank": 3}, {"store_id": "DS01", "store_name": "Gurgaon CyberHub", "city_zone": "Gurgaon", "cluster_type": "Tier-1 Office", "monthly_rent_inr": 245000, "total_orders": 1925, "delivered_orders": 1771, "cancelled_orders": 154, "cancel_rate_pct": 8.0, "sla_breach_pct": 28.35, "avg_delivery_min": 10.25, "avg_picker_min": 3.18, "aov_inr": 597.9, "cm1_per_order": 43.49, "total_cm1_inr": 77016.41, "voucher_leakage_inr": 8250.0, "lost_gmv_inr": 95569.95, "profit_rank": 4}, {"store_id": "DS03", "store_name": "South Delhi Saket", "city_zone": "South Delhi", "cluster_type": "Tier-1 Residential", "monthly_rent_inr": 220000, "total_orders": 1652, "delivered_orders": 1514, "cancelled_orders": 138, "cancel_rate_pct": 8.35, "sla_breach_pct": 28.67, "avg_delivery_min": 10.41, "avg_picker_min": 3.41, "aov_inr": 566.1, "cm1_per_order": 38.99, "total_cm1_inr": 59027.2, "voucher_leakage_inr": 7900.0, "lost_gmv_inr": 82850.0, "profit_rank": 5}, {"store_id": "DS06", "store_name": "Vasant Kunj", "city_zone": "South Delhi", "cluster_type": "Tier-1 Residential", "monthly_rent_inr": 195000, "total_orders": 1374, "delivered_orders": 1279, "cancelled_orders": 95, "cancel_rate_pct": 6.91, "sla_breach_pct": 28.3, "avg_delivery_min": 10.46, "avg_picker_min": 3.42, "aov_inr": 559.7, "cm1_per_order": 37.92, "total_cm1_inr": 48502.84, "voucher_leakage_inr": 6600.0, "lost_gmv_inr": 53062.08, "profit_rank": 6}, {"store_id": "DS07", "store_name": "Noida Sector 18", "city_zone": "Noida", "cluster_type": "Tier-1 Office", "monthly_rent_inr": 185000, "total_orders": 1815, "delivered_orders": 1528, "cancelled_orders": 287, "cancel_rate_pct": 15.81, "sla_breach_pct": 40.18, "avg_delivery_min": 11.67, "avg_picker_min": 4.87, "aov_inr": 536.34, "cm1_per_order": 33.65, "total_cm1_inr": 51423.89, "voucher_leakage_inr": 11250.0, "lost_gmv_inr": 165167.6, "profit_rank": 7}, {"store_id": "DS10", "store_name": "Rajouri Garden", "city_zone": "West Delhi", "cluster_type": "Tier-2 Residential", "monthly_rent_inr": 160000, "total_orders": 1298, "delivered_orders": 1195, "cancelled_orders": 103, "cancel_rate_pct": 7.94, "sla_breach_pct": 28.95, "avg_delivery_min": 10.42, "avg_picker_min": 3.51, "aov_inr": 496.09, "cm1_per_order": 29.83, "total_cm1_inr": 35643.86, "voucher_leakage_inr": 6600.0, "lost_gmv_inr": 56520.06, "profit_rank": 8}, {"store_id": "DS08", "store_name": "Noida Sector 62", "city_zone": "Noida", "cluster_type": "Tier-1 Office", "monthly_rent_inr": 175000, "total_orders": 1561, "delivered_orders": 1315, "cancelled_orders": 246, "cancel_rate_pct": 15.76, "sla_breach_pct": 37.03, "avg_delivery_min": 11.5, "avg_picker_min": 4.62, "aov_inr": 510.81, "cm1_per_order": 28.36, "total_cm1_inr": 37299.55, "voucher_leakage_inr": 9850.0, "lost_gmv_inr": 134564.32, "profit_rank": 9}, {"store_id": "DS09", "store_name": "Dwarka Sector 12", "city_zone": "West Delhi", "cluster_type": "Tier-2 Residential", "monthly_rent_inr": 145000, "total_orders": 1219, "delivered_orders": 1101, "cancelled_orders": 118, "cancel_rate_pct": 9.68, "sla_breach_pct": 30.52, "avg_delivery_min": 10.53, "avg_picker_min": 3.64, "aov_inr": 484.49, "cm1_per_order": 27.76, "total_cm1_inr": 30564.59, "voucher_leakage_inr": 5650.0, "lost_gmv_inr": 61260.56, "profit_rank": 10}, {"store_id": "DS12", "store_name": "Indirapuram", "city_zone": "Ghaziabad", "cluster_type": "Tier-2 Residential", "monthly_rent_inr": 140000, "total_orders": 1194, "delivered_orders": 1055, "cancelled_orders": 139, "cancel_rate_pct": 11.64, "sla_breach_pct": 32.99, "avg_delivery_min": 10.86, "avg_picker_min": 3.97, "aov_inr": 474.28, "cm1_per_order": 24.23, "total_cm1_inr": 25564.02, "voucher_leakage_inr": 6500.0, "lost_gmv_inr": 70602.4, "profit_rank": 11}, {"store_id": "DS11", "store_name": "Rohini Sector 13", "city_zone": "North Delhi", "cluster_type": "Tier-2 Residential", "monthly_rent_inr": 130000, "total_orders": 1023, "delivered_orders": 834, "cancelled_orders": 189, "cancel_rate_pct": 18.48, "sla_breach_pct": 43.05, "avg_delivery_min": 11.87, "avg_picker_min": 4.98, "aov_inr": 442.6, "cm1_per_order": 19.09, "total_cm1_inr": 15920.23, "voucher_leakage_inr": 5600.0, "lost_gmv_inr": 88351.38, "profit_rank": 12}], "monthly": [{"order_month": "2026-01", "total_orders": 3156, "delivered_orders": 2827, "cancel_rate_pct": 10.42, "sla_breach_pct": 30.85, "cm1_per_order": 37.38, "net_revenue_inr": 1587942.31}, {"order_month": "2026-02", "total_orders": 2725, "delivered_orders": 2449, "cancel_rate_pct": 10.13, "sla_breach_pct": 32.67, "cm1_per_order": 37.44, "net_revenue_inr": 1356165.52}, {"order_month": "2026-03", "total_orders": 3124, "delivered_orders": 2808, "cancel_rate_pct": 10.12, "sla_breach_pct": 30.31, "cm1_per_order": 38.73, "net_revenue_inr": 1584348.51}, {"order_month": "2026-04", "total_orders": 2957, "delivered_orders": 2674, "cancel_rate_pct": 9.57, "sla_breach_pct": 28.61, "cm1_per_order": 39.81, "net_revenue_inr": 1511672.35}, {"order_month": "2026-05", "total_orders": 3052, "delivered_orders": 2732, "cancel_rate_pct": 10.48, "sla_breach_pct": 30.71, "cm1_per_order": 37.34, "net_revenue_inr": 1526088.57}, {"order_month": "2026-06", "total_orders": 2986, "delivered_orders": 2686, "cancel_rate_pct": 10.05, "sla_breach_pct": 30.45, "cm1_per_order": 38.72, "net_revenue_inr": 1513394.18}], "hourly": [{"order_hour": 0, "orders": 128, "sla_breach_pct": 18.33, "avg_delivery_min": 8.83, "cm1_per_order": 55.24}, {"order_hour": 1, "orders": 72, "sla_breach_pct": 20.0, "avg_delivery_min": 9.28, "cm1_per_order": 33.92}, {"order_hour": 2, "orders": 38, "sla_breach_pct": 21.05, "avg_delivery_min": 9.07, "cm1_per_order": 49.54}, {"order_hour": 3, "orders": 37, "sla_breach_pct": 9.09, "avg_delivery_min": 8.38, "cm1_per_order": 39.47}, {"order_hour": 4, "orders": 29, "sla_breach_pct": 3.7, "avg_delivery_min": 8.0, "cm1_per_order": 44.97}, {"order_hour": 5, "orders": 96, "sla_breach_pct": 13.33, "avg_delivery_min": 8.62, "cm1_per_order": 54.42}, {"order_hour": 6, "orders": 322, "sla_breach_pct": 12.63, "avg_delivery_min": 8.46, "cm1_per_order": 44.69}, {"order_hour": 7, "orders": 738, "sla_breach_pct": 12.65, "avg_delivery_min": 8.5, "cm1_per_order": 48.87}, {"order_hour": 8, "orders": 1107, "sla_breach_pct": 46.81, "avg_delivery_min": 12.44, "cm1_per_order": 31.58}, {"order_hour": 9, "orders": 1311, "sla_breach_pct": 47.05, "avg_delivery_min": 12.42, "cm1_per_order": 27.8}, {"order_hour": 10, "orders": 1145, "sla_breach_pct": 47.8, "avg_delivery_min": 12.4, "cm1_per_order": 28.83}, {"order_hour": 11, "orders": 949, "sla_breach_pct": 10.47, "avg_delivery_min": 8.51, "cm1_per_order": 45.78}, {"order_hour": 12, "orders": 885, "sla_breach_pct": 12.96, "avg_delivery_min": 8.67, "cm1_per_order": 47.43}, {"order_hour": 13, "orders": 788, "sla_breach_pct": 11.75, "avg_delivery_min": 8.48, "cm1_per_order": 42.72}, {"order_hour": 14, "orders": 694, "sla_breach_pct": 10.9, "avg_delivery_min": 8.51, "cm1_per_order": 46.25}, {"order_hour": 15, "orders": 602, "sla_breach_pct": 12.39, "avg_delivery_min": 8.48, "cm1_per_order": 46.18}, {"order_hour": 16, "orders": 785, "sla_breach_pct": 13.52, "avg_delivery_min": 8.52, "cm1_per_order": 48.1}, {"order_hour": 17, "orders": 1228, "sla_breach_pct": 12.11, "avg_delivery_min": 8.53, "cm1_per_order": 45.22}, {"order_hour": 18, "orders": 1688, "sla_breach_pct": 46.44, "avg_delivery_min": 12.39, "cm1_per_order": 31.72}, {"order_hour": 19, "orders": 1880, "sla_breach_pct": 44.34, "avg_delivery_min": 12.15, "cm1_per_order": 31.76}, {"order_hour": 20, "orders": 1728, "sla_breach_pct": 45.16, "avg_delivery_min": 12.38, "cm1_per_order": 35.25}, {"order_hour": 21, "orders": 1151, "sla_breach_pct": 46.09, "avg_delivery_min": 12.39, "cm1_per_order": 30.35}, {"order_hour": 22, "orders": 425, "sla_breach_pct": 9.72, "avg_delivery_min": 8.49, "cm1_per_order": 49.95}, {"order_hour": 23, "orders": 174, "sla_breach_pct": 12.34, "avg_delivery_min": 8.68, "cm1_per_order": 44.79}], "cancels": [{"cancellation_reason": "SKU Stockout", "cancelled_orders": 844, "share_pct": 46.3, "lost_gmv_inr": 506002.14, "sunk_cost_inr": 0.0}, {"cancellation_reason": "High Wait Time / Rider Delay", "cancelled_orders": 614, "share_pct": 33.7, "lost_gmv_inr": 341837.79, "sunk_cost_inr": 9824.0}, {"cancellation_reason": "Customer Changed Mind", "cancelled_orders": 228, "share_pct": 12.5, "lost_gmv_inr": 121580.95, "sunk_cost_inr": 0.0}, {"cancellation_reason": "Payment Failure", "cancelled_orders": 138, "share_pct": 7.6, "lost_gmv_inr": 78282.83, "sunk_cost_inr": 0.0}], "categories": [{"primary_category": "Snacks & Beverages", "total_orders": 3843, "stockout_cancel_pct": 5.05, "avg_gm_inr": 113.63, "avg_cm1_inr": 43.37}, {"primary_category": "Dairy & Bread", "total_orders": 3915, "stockout_cancel_pct": 4.98, "avg_gm_inr": 85.03, "avg_cm1_inr": 15.94}, {"primary_category": "Personal Care", "total_orders": 1821, "stockout_cancel_pct": 4.61, "avg_gm_inr": 150.72, "avg_cm1_inr": 79.22}, {"primary_category": "Packaged Staples", "total_orders": 2127, "stockout_cancel_pct": 4.61, "avg_gm_inr": 98.09, "avg_cm1_inr": 26.77}, {"primary_category": "Fresh Produce", "total_orders": 3375, "stockout_cancel_pct": 4.47, "avg_gm_inr": 99.6, "avg_cm1_inr": 29.99}, {"primary_category": "Frozen & Ice Cream", "total_orders": 1423, "stockout_cancel_pct": 4.29, "avg_gm_inr": 129.44, "avg_cm1_inr": 57.53}, {"primary_category": "Home & Kitchen", "total_orders": 1496, "stockout_cancel_pct": 4.08, "avg_gm_inr": 126.89, "avg_cm1_inr": 56.21}], "waterfall": {"labels": ["Gross GMV", "Discounts", "Fees", "COGS", "Rider Payout", "Pack & PG", "SLA Vouchers", "Net CM1"], "values": [581.2, -34.5, 14.6, -452.1, -44.0, -20.9, -5.4, 38.8]}};
+
+function renderKPIs(stores) {
+  const totOrders = stores.reduce((a,s)=>a+s.total_orders, 0);
+  const delOrders = stores.reduce((a,s)=>a+s.delivered_orders, 0);
+  const canOrders = stores.reduce((a,s)=>a+s.cancelled_orders, 0);
+  const totCM1 = stores.reduce((a,s)=>a+s.total_cm1_inr, 0);
+  const totLost = stores.reduce((a,s)=>a+s.lost_gmv_inr, 0);
+  const totVouch = stores.reduce((a,s)=>a+s.voucher_leakage_inr, 0);
+  const avgSLA = stores.reduce((a,s)=>a+s.sla_breach_pct*s.delivered_orders, 0) / (delOrders||1);
+  const cm1Per = totCM1 / (delOrders||1);
+  const cancelRate = (canOrders / (totOrders||1)) * 100;
+
+  const cards = [
+    { label: "Total Orders", val: totOrders.toLocaleString("en-IN"), sub: `${delOrders.toLocaleString("en-IN")} delivered`, cls: "" },
+    { label: "Net CM1 / Order", val: `₹${cm1Per.toFixed(1)}`, sub: `Peak ₹${DATA.kpis.peak_cm1} vs Off-Peak ₹${DATA.kpis.offpeak_cm1}`, cls: "accent" },
+    { label: "12-Min SLA Breach", val: `${avgSLA.toFixed(1)}%`, sub: `Voucher burn: ₹${(totVouch/1e5).toFixed(2)}L`, cls: avgSLA > 25 ? "danger" : "" },
+    { label: "Cancellation Rate", val: `${cancelRate.toFixed(1)}%`, sub: `Lost GMV: ₹${(totLost/1e5).toFixed(2)}L`, cls: cancelRate > 8 ? "danger" : "" },
+    { label: "Peak vs Off-Peak", val: `p < 0.001`, sub: `Welch t-test verified margin drag`, cls: "" }
+  ];
+  document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+    <div class="kpi">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-val ${c.cls}">${c.val}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join("");
+}
+
+function renderTable(stores) {
+  document.getElementById("storeTable").innerHTML = stores.map(s => {
+    const bad = s.sla_breach_pct > 32 || s.cancel_rate_pct > 10;
+    return `<tr>
+      <td><strong>${s.store_id}</strong> — ${s.store_name}</td>
+      <td>${s.city_zone}</td>
+      <td class="num">${s.total_orders.toLocaleString("en-IN")}</td>
+      <td class="num">₹${s.aov_inr.toFixed(0)}</td>
+      <td class="num">${s.cancel_rate_pct.toFixed(1)}%</td>
+      <td class="num">${s.sla_breach_pct.toFixed(1)}%</td>
+      <td class="num">${s.avg_picker_min.toFixed(2)}m</td>
+      <td class="num" style="font-weight:700;color:${s.cm1_per_order>=DATA.kpis.avg_cm1?'#C9F24D':'#F87171'}">₹${s.cm1_per_order.toFixed(1)}</td>
+      <td><span class="pill ${bad?'pill-bad':'pill-ok'}">${bad?'Bottleneck':'Healthy'}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function updateSim() {
+  const slaCut = +document.getElementById("slaSlider").value / 100;
+  const stkCut = +document.getElementById("stkSlider").value / 100;
+  document.getElementById("slaVal").textContent = Math.round(slaCut*100) + "%";
+  document.getElementById("stkVal").textContent = Math.round(stkCut*100) + "%";
+  const voucherSaveAnnual = (DATA.kpis.voucher_leak_lakhs * 2) * slaCut;
+  const stkRow = DATA.cancels.find(c => c.cancellation_reason === "SKU Stockout") || { lost_gmv_inr: 0 };
+  const recoveredCM1Annual = ((stkRow.lost_gmv_inr / 1e5) * 2 * 0.14) * stkCut;
+  const total = voucherSaveAnnual + recoveredCM1Annual;
+  document.getElementById("simTotal").textContent = `₹${total.toFixed(2)} Lakhs / yr`;
+  document.getElementById("simBreak").textContent = `₹${voucherSaveAnnual.toFixed(2)}L voucher savings + ₹${recoveredCM1Annual.toFixed(2)}L recovered margin`;
+}
+
+document.getElementById("zoneFilter").addEventListener("change", (e) => {
+  const z = e.target.value;
+  const filtered = z === "ALL" ? DATA.stores : DATA.stores.filter(s => s.city_zone === z);
+  renderKPIs(filtered);
+  renderTable(filtered);
+});
+document.getElementById("slaSlider").addEventListener("input", updateSim);
+document.getElementById("stkSlider").addEventListener("input", updateSim);
+
+renderKPIs(DATA.stores);
+renderTable(DATA.stores);
+updateSim();
+
+Chart.defaults.color = "#9AA69E";
+Chart.defaults.borderColor = "rgba(38,49,43,0.7)";
+
+new Chart(document.getElementById("hourlyChart"), {
+  type: "bar",
+  data: {
+    labels: DATA.hourly.map(h => h.order_hour + ":00"),
+    datasets: [
+      { label: "Orders", data: DATA.hourly.map(h => h.orders), backgroundColor: "rgba(45,212,191,0.35)", yAxisID: "y" },
+      { label: "SLA Breach %", data: DATA.hourly.map(h => h.sla_breach_pct), type: "line", borderColor: "#F87171", backgroundColor: "#F87171", tension: 0.3, yAxisID: "y1" }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, scales: { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } } }
+});
+
+new Chart(document.getElementById("waterfallChart"), {
+  type: "bar",
+  data: {
+    labels: DATA.waterfall.labels,
+    datasets: [{ label: "₹ / Order", data: DATA.waterfall.values, backgroundColor: DATA.waterfall.values.map((v,i)=> i===0?"#64748B": i===7?"#C9F24D": v>0?"#2DD4BF":"#F87171") }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById("cancelChart"), {
+  type: "bar",
+  data: {
+    labels: DATA.cancels.map(c => c.cancellation_reason),
+    datasets: [{ label: "Lost GMV (₹ Lakhs)", data: DATA.cancels.map(c => +(c.lost_gmv_inr/1e5).toFixed(2)), backgroundColor: ["#F87171","#FBBF24","#64748B","#475569"] }]
+  },
+  options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+});
+</script>
+</body>
+</html>

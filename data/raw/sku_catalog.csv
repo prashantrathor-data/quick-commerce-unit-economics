@@ -1,0 +1,57 @@
+sku_id,sku_name,category,mrp_inr,cogs_inr,base_stockout_risk
+SKU001,Dairy & Bread Item 1,Dairy & Bread,171.0,144.47,0.0788
+SKU002,Dairy & Bread Item 2,Dairy & Bread,213.0,185.64,0.0526
+SKU003,Dairy & Bread Item 3,Dairy & Bread,112.0,94.94,0.0729
+SKU004,Dairy & Bread Item 4,Dairy & Bread,233.0,204.13,0.0896
+SKU005,Dairy & Bread Item 5,Dairy & Bread,256.0,222.63,0.0538
+SKU006,Dairy & Bread Item 6,Dairy & Bread,136.0,117.85,0.0694
+SKU007,Dairy & Bread Item 7,Dairy & Bread,182.0,157.8,0.0733
+SKU008,Dairy & Bread Item 8,Dairy & Bread,128.0,110.97,0.0622
+SKU009,Fresh Produce Item 1,Fresh Produce,161.0,123.16,0.0714
+SKU010,Fresh Produce Item 2,Fresh Produce,170.0,131.77,0.0623
+SKU011,Fresh Produce Item 3,Fresh Produce,185.0,147.52,0.0634
+SKU012,Fresh Produce Item 4,Fresh Produce,240.0,181.3,0.1076
+SKU013,Fresh Produce Item 5,Fresh Produce,137.0,109.77,0.1002
+SKU014,Fresh Produce Item 6,Fresh Produce,158.0,126.39,0.089
+SKU015,Fresh Produce Item 7,Fresh Produce,94.0,71.29,0.0749
+SKU016,Fresh Produce Item 8,Fresh Produce,194.0,153.25,0.0904
+SKU017,Snacks & Beverages Item 1,Snacks & Beverages,230.0,178.98,0.0303
+SKU018,Snacks & Beverages Item 2,Snacks & Beverages,278.0,204.24,0.0292
+SKU019,Snacks & Beverages Item 3,Snacks & Beverages,241.0,177.3,0.0168
+SKU020,Snacks & Beverages Item 4,Snacks & Beverages,157.0,123.43,0.0204
+SKU021,Snacks & Beverages Item 5,Snacks & Beverages,197.0,152.31,0.0282
+SKU022,Snacks & Beverages Item 6,Snacks & Beverages,190.0,146.8,0.0238
+SKU023,Snacks & Beverages Item 7,Snacks & Beverages,145.0,107.68,0.0165
+SKU024,Snacks & Beverages Item 8,Snacks & Beverages,323.0,240.41,0.0185
+SKU025,Personal Care Item 1,Personal Care,189.0,130.04,0.0215
+SKU026,Personal Care Item 2,Personal Care,435.0,300.64,0.0135
+SKU027,Personal Care Item 3,Personal Care,309.0,227.65,0.0235
+SKU028,Personal Care Item 4,Personal Care,399.0,287.99,0.0134
+SKU029,Personal Care Item 5,Personal Care,293.0,211.6,0.0218
+SKU030,Personal Care Item 6,Personal Care,404.0,275.95,0.0185
+SKU031,Personal Care Item 7,Personal Care,228.0,158.5,0.0222
+SKU032,Personal Care Item 8,Personal Care,378.0,261.25,0.0188
+SKU033,Home & Kitchen Item 1,Home & Kitchen,311.0,228.49,0.0144
+SKU034,Home & Kitchen Item 2,Home & Kitchen,191.0,145.23,0.0229
+SKU035,Home & Kitchen Item 3,Home & Kitchen,251.0,183.09,0.0267
+SKU036,Home & Kitchen Item 4,Home & Kitchen,232.0,170.71,0.0246
+SKU037,Home & Kitchen Item 5,Home & Kitchen,226.0,171.18,0.0181
+SKU038,Home & Kitchen Item 6,Home & Kitchen,206.0,144.64,0.0253
+SKU039,Home & Kitchen Item 7,Home & Kitchen,343.0,242.13,0.0253
+SKU040,Home & Kitchen Item 8,Home & Kitchen,214.0,150.78,0.0216
+SKU041,Packaged Staples Item 1,Packaged Staples,353.0,291.15,0.0277
+SKU042,Packaged Staples Item 2,Packaged Staples,172.0,146.28,0.03
+SKU043,Packaged Staples Item 3,Packaged Staples,356.0,294.11,0.0211
+SKU044,Packaged Staples Item 4,Packaged Staples,276.0,232.72,0.0257
+SKU045,Packaged Staples Item 5,Packaged Staples,174.0,147.24,0.0408
+SKU046,Packaged Staples Item 6,Packaged Staples,227.0,190.52,0.0358
+SKU047,Packaged Staples Item 7,Packaged Staples,238.0,195.61,0.0412
+SKU048,Packaged Staples Item 8,Packaged Staples,208.0,174.74,0.0273
+SKU049,Frozen & Ice Cream Item 1,Frozen & Ice Cream,200.0,153.78,0.0845
+SKU050,Frozen & Ice Cream Item 2,Frozen & Ice Cream,253.0,194.3,0.0671
+SKU051,Frozen & Ice Cream Item 3,Frozen & Ice Cream,350.0,264.69,0.0601
+SKU052,Frozen & Ice Cream Item 4,Frozen & Ice Cream,249.0,176.71,0.0652
+SKU053,Frozen & Ice Cream Item 5,Frozen & Ice Cream,293.0,212.04,0.065
+SKU054,Frozen & Ice Cream Item 6,Frozen & Ice Cream,307.0,229.71,0.0857
+SKU055,Frozen & Ice Cream Item 7,Frozen & Ice Cream,284.0,209.53,0.0572
+SKU056,Frozen & Ice Cream Item 8,Frozen & Ice Cream,332.0,249.39,0.0623

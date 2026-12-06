@@ -1,0 +1,13 @@
+store_id,store_name,city_zone,cluster_type,monthly_rent_inr,total_orders,delivered_orders,cancelled_orders,cancel_rate_pct,sla_breach_pct,avg_delivery_min,avg_picker_min,aov_inr,cm1_per_order,total_cm1_inr,voucher_leakage_inr,lost_gmv_inr,profit_rank
+DS02,Gurgaon Golf Course Rd,Gurgaon,Tier-1 Affluent,260000,1799,1674,125,6.95,23.0,9.81,2.95,652.95,54.1,90562.41,6250.0,90284.2,1
+DS05,Greater Kailash II,South Delhi,Tier-1 Affluent,240000,1545,1433,112,7.25,25.33,10.07,3.13,645.17,50.81,72810.39,7100.0,70496.16,2
+DS04,Hauz Khas Enclave,South Delhi,Tier-1 Affluent,235000,1595,1477,118,7.4,27.69,10.27,3.09,638.62,50.25,74222.15,6100.0,78975.0,3
+DS01,Gurgaon CyberHub,Gurgaon,Tier-1 Office,245000,1925,1771,154,8.0,28.35,10.25,3.18,597.9,43.49,77016.41,8250.0,95569.95,4
+DS03,South Delhi Saket,South Delhi,Tier-1 Residential,220000,1652,1514,138,8.35,28.67,10.41,3.41,566.1,38.99,59027.2,7900.0,82850.0,5
+DS06,Vasant Kunj,South Delhi,Tier-1 Residential,195000,1374,1279,95,6.91,28.3,10.46,3.42,559.7,37.92,48502.84,6600.0,53062.08,6
+DS07,Noida Sector 18,Noida,Tier-1 Office,185000,1815,1528,287,15.81,40.18,11.67,4.87,536.34,33.65,51423.89,11250.0,165167.6,7
+DS10,Rajouri Garden,West Delhi,Tier-2 Residential,160000,1298,1195,103,7.94,28.95,10.42,3.51,496.09,29.83,35643.86,6600.0,56520.06,8
+DS08,Noida Sector 62,Noida,Tier-1 Office,175000,1561,1315,246,15.76,37.03,11.5,4.62,510.81,28.36,37299.55,9850.0,134564.32,9
+DS09,Dwarka Sector 12,West Delhi,Tier-2 Residential,145000,1219,1101,118,9.68,30.52,10.53,3.64,484.49,27.76,30564.59,5650.0,61260.56,10
+DS12,Indirapuram,Ghaziabad,Tier-2 Residential,140000,1194,1055,139,11.64,32.99,10.86,3.97,474.28,24.23,25564.02,6500.0,70602.4,11
+DS11,Rohini Sector 13,North Delhi,Tier-2 Residential,130000,1023,834,189,18.48,43.05,11.87,4.98,442.6,19.09,15920.23,5600.0,88351.38,12

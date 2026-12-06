@@ -1,0 +1,13 @@
+store_id,store_name,city_zone,cluster_type,active_riders,monthly_rent_inr,aov_multiplier
+DS01,Gurgaon CyberHub,Gurgaon,Tier-1 Office,18,245000,1.05
+DS02,Gurgaon Golf Course Rd,Gurgaon,Tier-1 Affluent,16,260000,1.15
+DS03,South Delhi Saket,South Delhi,Tier-1 Residential,15,220000,1.0
+DS04,Hauz Khas Enclave,South Delhi,Tier-1 Affluent,14,235000,1.08
+DS05,Greater Kailash II,South Delhi,Tier-1 Affluent,15,240000,1.12
+DS06,Vasant Kunj,South Delhi,Tier-1 Residential,14,195000,0.96
+DS07,Noida Sector 18,Noida,Tier-1 Office,17,185000,0.92
+DS08,Noida Sector 62,Noida,Tier-1 Office,16,175000,0.88
+DS09,Dwarka Sector 12,West Delhi,Tier-2 Residential,12,145000,0.82
+DS10,Rajouri Garden,West Delhi,Tier-2 Residential,13,160000,0.86
+DS11,Rohini Sector 13,North Delhi,Tier-2 Residential,11,130000,0.78
+DS12,Indirapuram,Ghaziabad,Tier-2 Residential,12,140000,0.8
